@@ -10,8 +10,8 @@ Built for the **BIS Standards Recommendation Engine Hackathon** — Track: AI / 
 
 | Metric | Our Score | Target | Status |
 |---|---|---|---|
-| Hit Rate @3 | 100% | >80% | ✅ |
-| MRR @5 | 0.95 | >0.7 | ✅ |
+| Hit Rate @3 | 90% | >80% | ✅ |
+| MRR @5 | 0.80 | >0.7 | ✅ |
 | Avg Latency | 0.93s | <5s | ✅ 🚀 |
 | Total (10 queries) | 2.34s | — | ⚡ |
 
