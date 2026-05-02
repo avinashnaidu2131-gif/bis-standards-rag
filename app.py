@@ -65,11 +65,11 @@ st.markdown("""
 st.markdown("""
 <div class="metric-row">
     <div class="metric-box">
-        <div class="metric-val">100%</div>
+        <div class="metric-val">90%</div>
         <div class="metric-lbl">Hit Rate @3</div>
     </div>
     <div class="metric-box">
-        <div class="metric-val">0.95</div>
+        <div class="metric-val">0.80</div>
         <div class="metric-lbl">MRR @5</div>
     </div>
     <div class="metric-box">
