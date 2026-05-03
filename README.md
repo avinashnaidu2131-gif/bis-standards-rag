@@ -8,7 +8,7 @@ Built for the **BIS Standards Recommendation Engine Hackathon** — Track: AI / 
 
 ## 🏆 Evaluation Results
 
-| Metric | Our Score | Target | Status |
+| Metric | Score | Target | Status |
 |---|---|---|---|
 | Hit Rate @3 | 90% | >80% | ✅ |
 | MRR @5 | 0.80 | >0.7 | ✅ |
@@ -17,53 +17,53 @@ Built for the **BIS Standards Recommendation Engine Hackathon** — Track: AI / 
 
 ---
 
-## ⚡ Quick Setup (Recommended for Judges)
+## 🚀 Setup & Run
 
-**Prerequisites:** Python 3.9+, Git
+> **Prerequisites:** Python 3.9+, Git
+> Get a free Groq API key at **[console.groq.com](https://console.groq.com)**
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/avinashnaidu2131-gif/bis-standards-rag.git
 cd bis-standards-rag
-
-# 2. Add your Groq API key to .env
-cp .env.example .env
-# Edit .env → set GROQ_API_KEY=gsk_your_key_here
-# Get a FREE key at: https://console.groq.com
-
-# 3. Place BIS SP 21 PDF in data/pdfs/
-# data/pdfs/dataset.pdf
-
-# 4. Run the one-click setup script
-python setup.py
+python -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+notepad .env
 ```
 
-`setup.py` will automatically:
-- ✅ Create virtual environment
-- ✅ Install all dependencies
-- ✅ Validate your `.env` and API key
-- ✅ Parse and chunk the PDF
-- ✅ Build the ChromaDB vector store
-- ✅ Run a sanity test to confirm everything works
-- ✅ Print exact commands to run inference and UI
+> Paste this into `.env`, save and close:
+> ```
+> GROQ_API_KEY=gsk_your_key_here
+> CHROMA_DB_PATH=./chroma_db
+> EMBEDDING_MODEL=all-MiniLM-L6-v2
+> GROQ_MODEL=llama-3.3-70b-versatile
+> TOP_K_RETRIEVE=10
+> TOP_N_RESULTS=5
+> ```
+
+```bash
+mkdir data\pdfs
+copy C:\Users\%USERNAME%\Downloads\dataset.pdf data\pdfs\dataset.pdf(your dataset pdf location)
+python src/ingest.py
+python src/embed.py
+python inference.py --input data/public_test_set.json --output data/results/team_results.json
+python eval_script.py --results data/results/team_results.json
+streamlit run app.py
+```
 
 ---
 
-## 🚀 Running After Setup
+## 📊 Expected Output
 
-```bash
-# Activate virtual environment first
-source venv/bin/activate        # Mac/Linux
-venv\Scripts\activate           # Windows
-
-# Run inference (judge entry point)
-python inference.py --input data/public_test_set.json --output data/results/team_results.json
-
-# Evaluate
-python eval_script.py --results data/results/team_results.json
-
-# Launch web UI
-streamlit run app.py            # opens http://localhost:8501
+```
+========================================
+   BIS HACKATHON EVALUATION RESULTS
+========================================
+Total Queries Evaluated : 10
+Hit Rate @3             : 90.00%    (Target: >80%)  ✅
+MRR @5                  : 0.8000    (Target: >0.7)  ✅
+Avg Latency             : 0.93 sec  (Target: <5s)   ✅
+========================================
 ```
 
 ---
@@ -71,7 +71,7 @@ streamlit run app.py            # opens http://localhost:8501
 ## 📁 Project Structure
 
 ```
-bis_rag/
+bis-standards-rag/
 ├── src/
 │   ├── config.py            # Central config — reads from .env
 │   ├── ingest.py            # PDF parsing & chunking
@@ -84,7 +84,6 @@ bis_rag/
 │   └── results/             # Output goes here
 ├── chroma_db/               # Auto-created vector store
 ├── app.py                   # Streamlit web UI
-├── setup.py                 # ← One-click setup script
 ├── inference.py             # ← Judge entry point
 ├── eval_script.py           # Organizer evaluation script
 ├── requirements.txt
@@ -94,17 +93,27 @@ bis_rag/
 
 ---
 
-## 🔑 Environment Variables
+## 📋 Input / Output Format
 
-Copy `.env.example` to `.env` and fill in:
-
+### Input (`public_test_set.json`):
+```json
+[
+  {
+    "id": "PUB-01",
+    "query": "We manufacture 33 Grade Ordinary Portland Cement. Which BIS standard applies?"
+  }
+]
 ```
-GROQ_API_KEY=gsk_your_key_here     # FREE at console.groq.com
-GROQ_MODEL=llama-3.3-70b-versatile
-EMBEDDING_MODEL=all-MiniLM-L6-v2
-CHROMA_DB_PATH=./chroma_db
-TOP_K_RETRIEVE=10
-TOP_N_RESULTS=5
+
+### Output (`team_results.json`):
+```json
+[
+  {
+    "id": "PUB-01",
+    "retrieved_standards": ["IS 269: 1989", "IS 8112: 1989", "IS 12269: 1987"],
+    "latency_seconds": 0.91
+  }
+]
 ```
 
 ---
@@ -118,7 +127,8 @@ BIS SP 21 PDF (910 pages)
    ingest.py ──→ 1,018 chunks (500 words, 100 overlap)
         │         99% tagged with IS standard IDs
         ▼
-   embed.py  ──→ ChromaDB (all-MiniLM-L6-v2, cosine similarity)
+   embed.py  ──→ ChromaDB vector store
+                  (all-MiniLM-L6-v2, cosine similarity)
                         │
 User Query ─────────────┤
                         ▼
@@ -135,17 +145,31 @@ User Query ─────────────┤
 
 ---
 
+## 🔑 Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `GROQ_API_KEY` | — | **Required.** Free at [console.groq.com](https://console.groq.com) |
+| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq LLM model |
+| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Local HuggingFace embedding model |
+| `CHROMA_DB_PATH` | `./chroma_db` | Local ChromaDB path |
+| `TOP_K_RETRIEVE` | `10` | Chunks retrieved before LLM reranking |
+| `TOP_N_RESULTS` | `5` | Final standards returned |
+
+---
+
 ## 📦 Dependencies
 
 | Package | Purpose |
 |---|---|
-| `groq` | LLM API — llama-3.3-70b (free, fast) |
+| `groq` | Groq API — llama-3.3-70b (free, fast) |
 | `chromadb` | Local vector store |
 | `sentence-transformers` | Local embeddings — no API key needed |
 | `pdfplumber` | PDF text extraction |
+| `pypdf` | PDF utilities |
 | `python-dotenv` | Environment config |
-| `streamlit` | Web UI |
 | `tqdm` | Progress bars |
+| `streamlit` | Web UI |
 
 ---
 
@@ -153,22 +177,32 @@ User Query ─────────────┤
 
 | Error | Fix |
 |---|---|
-| `ModuleNotFoundError` | Activate venv: `venv\Scripts\activate` |
-| `GROQ_API_KEY not set` | Check `.env` has key without quotes |
-| `No PDFs found` | Place `dataset.pdf` in `data/pdfs/` |
+| `ModuleNotFoundError` | Run `venv\Scripts\activate` first |
+| `GROQ_API_KEY is not set` | Check `.env` has key without quotes |
+| `No PDFs found` | Place `dataset.pdf` in `data/pdfs/` folder |
 | `Collection not found` | Run `python src/embed.py` first |
-| `429 Rate limit` | Wait 60s or get new key at console.groq.com |
+| `429 Rate limit` | Wait 60s or get new key at [console.groq.com](https://console.groq.com) |
+| `torchvision warnings` | Safe to ignore — does not affect functionality |
 
 ---
 
 ## 🏗️ Architecture Decisions
 
-**Groq + llama-3.3-70b** — Free, no GPU needed, sub-second inference. Runs in the cloud so no hardware dependency.
+**Why Groq?** Completely free, no GPU needed, sub-second inference. `llama-3.3-70b` delivers 90%+ Hit Rate at 0.93s avg latency.
 
-**ChromaDB** — Local, zero-config vector store. Persistent — index once, query forever.
+**Why ChromaDB?** Local, zero setup, persistent. Index once, query forever.
 
-**all-MiniLM-L6-v2** — Runs fully locally, no API key. ~90MB, fast, excellent for technical documents.
+**Why all-MiniLM-L6-v2?** Runs fully locally — no API key. ~90MB, fast, excellent for technical documents.
 
-**Parallel processing** — 5 concurrent threads reduce 10-query batch from 60s → 2.34s total.
+**Chunking:** 500-word chunks with 100-word overlap + IS standard ID auto-tagging (99% coverage).
 
-**Chunking** — 500-word chunks with 100-word overlap + IS standard ID auto-tagging (99% coverage).
+**Speed:** 5 parallel threads reduce 10-query batch from ~60s to 2.34s total.
+
+---
+
+## 👥 Acknowledgements
+
+- Dataset: BIS SP 21:2005 — Summaries of Indian Standards for Building Materials
+- LLM: Groq (llama-3.3-70b-versatile) — [console.groq.com](https://console.groq.com)
+- Embeddings: sentence-transformers (all-MiniLM-L6-v2)
+- Vector Store: ChromaDB
